@@ -12,7 +12,7 @@ def build_hamiltonian_on_torus(
     which_anyon='Fibonacci', N=2, Lx=3, Ly=3, tx=0.0, ty=1.0
 ):
     """Sparse hopping Hamiltonian of HCAnyonsEDonTorus.m (same basis ordering as MATLAB)."""
-    # Only Ising and Fibonacci run in the MATLAB torus driver (HCB/Fermion give an empty basis or an error)
+    # Only Ising and Fibonacci: MATLAB's torus driver fails for HCB/Fermion, and the fermion S-matrix is singular (see README)
     if which_anyon == 'Ising':
         anyon_charge = 0.5
         particle_types = particle_set(which_anyon)

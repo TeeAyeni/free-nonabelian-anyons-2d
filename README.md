@@ -87,6 +87,7 @@ python tests/matlab_reference.py torus Fibonacci 2 3 3 0 1
 - Sites are numbered column by column, `(x - 1)*Ly + y`, and anyons are ordered along this path. The basis state with position configuration `j` and fusion tree `k` has index `(j - 1)*dimF + k`, where `dimF` is the number of fusion trees.
 - The torus uses the X-cycle loop basis.
 - `'HCB'` conserves the particle number (total charge `N`); `'Fermion'` conserves the fermion parity (total charge `N mod 2`) and gives free spinless fermions.
+- Fermions are not supported on the torus, and the anyonic construction does not apply to them. The fermion `ψ` has trivial monodromy with every charge, including itself (`(R^{ψψ}_1)² = 1`), so the S-matrix of `{1, ψ}` is singular (`S ∝ [[1, 1], [1, 1]]`). The S-matrix therefore cannot change the loop basis between the two cycles of the torus. On a torus, fermions are labelled by their boundary conditions (spin structure) instead.
 
 ## Citation
 
