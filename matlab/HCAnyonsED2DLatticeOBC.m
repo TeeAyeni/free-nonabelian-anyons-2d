@@ -8,42 +8,32 @@ function HCAnyonsED2DLatticeOBC()
 
 global WhichAnyon
 global Lx Ly N
-global tx ty
 
-% Only set defaults if variables are not already defined (allows parameterised runs)
-if ~exist('WhichAnyon','var') || isempty(WhichAnyon)
-    WhichAnyon = 'HCB';
-end
-if ~exist('N','var') || isempty(N)
-    N = 2;
-end
-if ~exist('Lx','var') || isempty(Lx)
-    Lx = 2; Ly = 2;  % dimension of the lattice
-end
+WhichAnyon = 'Fibonacci';
+N = 2;
+Lx = 2; Ly = 2;  % dimension of the lattice
 L = Lx*Ly;    % total no. of sites
-if ~exist('tx','var') || isempty(tx)
-    tx = 1;  ty = 1; % hopping amplitude
-end
+tx = 1;  ty = 1; % hopping amplitude
 %@@@ Do interaction case later
 
 switch WhichAnyon
     case 'Ising'
         a= 0.5;   % anyon charge on the fusion space
         c0 = 0; c = 0; % trivial left boundary charge, trivial total charge
-
+        
     case 'Fibonacci'
-        a=1;
-        c0 = 1; c = 1;
-
+        a=1; 
+        c0 = 0; c = 0;
+        
     case 'HCB'
         a = 1; c0 = 0; c = sum(ones(1, N));
-
+        
     case 'Fermion'
         a = 1; c0 = 0; c = sum(ones(1, N));
-
+        
     otherwise
         disp('Sorry, model not yet supported')
-
+        
 end
 
 
@@ -83,16 +73,16 @@ for k = 1 : dimFSpace
         % select the fusion basis
         C = FusionConfigs(k, :);
         C1 = FusionConfigs(k1, :);
-
+        
         % run over positional configuration basis
         for j =  1 : dimCSpace
             LC = LinConfigs(j, :);
-
+            
             % ================== For hopping only ==================
-            % find the new configurations that LC goes to under the action of the hopping Hamiltonian term
+            % find the new configurations that LC goes to under the action of the hopping Hamiltonian term          
             [NewLinConfigs, ParticleOldNum, ParticleNewNum, ...
                 DirectionMoved, PathInfo] = ApplyHoppingOperator(LC);
-
+            
             % index the output configs
             for m = 1 : size(NewLinConfigs,1)
                 LC1 = NewLinConfigs(m, :);
@@ -103,36 +93,35 @@ for k = 1 : dimFSpace
                 % numPatAbove (numPatBelow) refers to the number of particles above
                 % and below the hopping particle on the x-axis which may have
                 % nontrivial braiding amplitude.
-
+                
                 j1 = LinearIndexHCB(LC1, L);   % the index LC1 corresponds to
                 B_op = [a, ni, numPatAbove, numPatBelow, nf];
                 bAmp = ComputingBraidAmplitudeOBC(C1, B_op, C);
-
+                
                 % the indices in Hamiltonian H
                 i = (j-1)*dimFSpace + k;
                 i1 = (j1-1)*dimFSpace + k1;
-
+                
                 if (axis==1)  % hopping along x axis
                     H(i1,i) = -tx*bAmp;
                 end
-
+                
                 if (axis==2)     % hopping along y axis
                     H(i1, i) = -ty*bAmp;
                 end
             end
            % ========================================================
-
+           
             % ============== Interaction part of the Hamiltonian =========
             % ----
         end
-    end
-end
+    end    
+end                                                      
 
 
 % compute spectra and other things
-H
-E = eig(full(H))
-%plot(E)
+E = eig(full(H)); 
+plot(E)
 end
 
 
@@ -197,80 +186,80 @@ for i = 1 : size(LC,2)
     ri = LC(1,i);   %
     zi = Coords(ri, :);   % zi is the 2D coordinates of the particle (as on a 2D lattice)
     xi = zi(1,1); yi = zi(1,2);
-
+    
     % hop along positive x-axis (on lattice)
     xi1 = xi + 1; yi1 = yi;
     if (xi1 <= Lx)
         if (M(yi1, xi1) == 0)
             Mi = M;   % we don't want to change M since we still need it for the other particle's instance
-
+            
             % Now, perform the hopping
             Mi(yi, xi) = 0;    Mi(yi1, xi1) = 1;  % generate new configuration matrix
             LC1 = OccuMatToLinConfig(Mi);   % new linearised configuration
             li = (xi1 - 1)* Ly + yi1;   % the new linear index of the hopped particle on the 2D lattice
             iNewNum = find(~(LC1-li)); % iNew is the particle's new number
-
+            
             NewLinConfigs(end+1, :) = LC1;
             DirectionMoved(end+1, :) = [1, +1];
             ParticleOldNum(end+1,1) = i; ParticleNewNum(end+1, 1) = iNewNum;
             PA = M(yi+1:Ly, xi); PB = M(1:yi-1, xi1);   % # Pts above and below the hopping particle.
             if (isempty(PA))
-                NumAbove = 0;
+                NumAbove = 0; 
             else
-               NumAbove = sum(PA);
+               NumAbove = sum(PA); 
             end
             if (isempty(PB))
-                NumBelow = 0;
+                NumBelow = 0; 
             else
                NumBelow = sum(PB);
             end
-
+            
             PathInfo(end+1, :) = [NumAbove, NumBelow];
         end
     end
-
+    
     % hop along negative x-axis
     xi1 = xi - 1; yi1 = yi;
     if (xi1 >= 1)
         if (M(yi1, xi1) == 0)
             Mi = M;   % we don't want to change M since we still need it for the other particle's instance
-
+            
             % Now, perform the hopping
             Mi(yi, xi) = 0;    Mi(yi1, xi1) = 1;  % generate new configuration matrix
             LC1 = OccuMatToLinConfig(Mi);   % new linearised configuration
             li = (xi1 - 1)* Ly + yi1;   % the new linear index of the hopped particle on the 2D lattice
             iNewNum = find(~(LC1-li)); % iNew is the particle's new number
-
+            
             NewLinConfigs(end+1, :) = LC1;
             DirectionMoved(end+1, :) = [1, -1];
             ParticleOldNum(end+1,1) = i; ParticleNewNum(end+1, 1) = iNewNum;
             PA = M(yi+1:Ly, xi1); PB = M(1:yi-1, xi);   % # Pts above and below the hopping particle.
             if (isempty(PA))
-                NumAbove = 0;
+                NumAbove = 0; 
             else
-               NumAbove = sum(PA);
+               NumAbove = sum(PA); 
             end
             if (isempty(PB))
-                NumBelow = 0;
+                NumBelow = 0; 
             else
                NumBelow = sum(PB);
             end
             PathInfo(end+1, :) = [NumAbove, NumBelow];
         end
     end
-
+    
     % hop along positive y-axis
     xi1 = xi; yi1 = yi + 1;
     if (yi1 <= Ly)
         if (M(yi1, xi1) == 0)
             Mi = M;   % we don't want to change M since we still need it for the other particle's instance
-
+            
             % Now, perform the hopping
             Mi(yi, xi) = 0;    Mi(yi1, xi1) = 1;  % generate new configuration matrix
             LC1 = OccuMatToLinConfig(Mi);   % new linearised configuration
             li = (xi1 - 1)* Ly + yi1;   % the new linear index of the hopped particle on the 2D lattice
             iNewNum = find(~(LC1-li)); % iNew is the particle's new number
-
+            
             NewLinConfigs(end+1, :) = LC1;
             DirectionMoved(end+1, :) = [2, +1];
             ParticleOldNum(end+1,1) = i; ParticleNewNum(end+1, 1) = iNewNum;
@@ -278,20 +267,20 @@ for i = 1 : size(LC,2)
             PathInfo(end+1, :) = [NumAbove, NumBelow];
         end
     end
-
-
+    
+    
     % hop along negative y-axis
     xi1 = xi; yi1 = yi - 1;
     if (yi1 >= 1)
         if (M(yi1, xi1) == 0)
             Mi = M;   % we don't want to change M since we still need it for the other particle's instance
-
+            
             % Now, perform the hopping
             Mi(yi, xi) = 0;    Mi(yi1, xi1) = 1;  % generate new configuration matrix
             LC1 = OccuMatToLinConfig(Mi);   % new linearised configuration
             li = (xi1 - 1)* Ly + yi1;   % the new linear index of the hopped particle on the 2D lattice
             iNewNum = find(~(LC1-li)); % iNew is the particle's new number
-
+            
             NewLinConfigs(end+1, :) = LC1;
             DirectionMoved(end+1, :) = [2, -1];
             ParticleOldNum(end+1,1) = i; ParticleNewNum(end+1, 1) = iNewNum;

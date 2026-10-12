@@ -6,36 +6,27 @@ from .lin_index_hcb import linear_index_hcb
 from .computing_braid_amplitude import computing_braid_amplitude_obc
 
 
-def run_hc_anyons_ed_2d_obc(which_anyon='HCB', N=2, Lx=2, Ly=2, tx=1.0, ty=1.0, return_h=False):
+def build_hamiltonian_2d_obc(which_anyon='HCB', N=2, Lx=2, Ly=2, tx=1.0, ty=1.0):
+    """Sparse hopping Hamiltonian of HCAnyonsED2DLatticeOBC.m (same basis ordering as MATLAB)."""
     L = Lx * Ly
+    if which_anyon == 'Ising':
+        anyon_charge = 0.5
+        c0 = 0
+        c = 0
+    elif which_anyon == 'Fibonacci':
+        anyon_charge = 1
+        c0 = 0
+        c = 0
+    elif which_anyon in ('HCB', 'Fermion'):
+        anyon_charge = 1
+        c0 = 0
+        c = N
+    else:
+        raise ValueError(f'Unsupported model: {which_anyon}')
+
     # generate linear position configs
     LinConfigs = generate_position_configs_on_1d_lattice_hcb(N, L)
-    # Determine fusion basis parameters following MATLAB HCAnyonsED2DLatticeOBC.m
-    if which_anyon == 'Ising':
-        a = 0.5; c0 = 0; c = 0
-    elif which_anyon == 'Fibonacci':
-        a = 1; c0 = 1; c = 1
-    elif which_anyon == 'HCB':
-        a = 1; c0 = 0; c = sum([1 for _ in range(N)])
-    elif which_anyon == 'Fermion':
-        a = 1; c0 = 0; c = sum([1 for _ in range(N)])
-    elif which_anyon.startswith('HC'):
-        # hybrid: use base anyon parameters (e.g., HCIsing -> Ising params)
-        base = which_anyon[2:]
-        if base == 'Ising':
-            a = 0.5; c0 = 0; c = 0
-        elif base == 'Fib' or base == 'Fibonacci' or base == 'HCFib':
-            a = 1; c0 = 1; c = 1
-        else:
-            # fallback to Ising-like
-            a = 0.5; c0 = 0; c = 0
-    else:
-        # default fallback (HCB-like)
-        a = 1; c0 = 0; c = sum([1 for _ in range(N)])
-    FusionConfigs = generate_fusion_basis(which_anyon, c0, a, N, c)
-
-    # coords
-    Coords = [(i,j) for i in range(1, Lx+1) for j in range(1, Ly+1)]
+    FusionConfigs = generate_fusion_basis(which_anyon, c0, anyon_charge, N, c)
 
     dimC = len(LinConfigs)
     dimF = len(FusionConfigs)
@@ -54,19 +45,21 @@ def run_hc_anyons_ed_2d_obc(which_anyon='HCB', N=2, Lx=2, Ly=2, tx=1.0, ty=1.0, 
                     axis, direc = DirectionMoved[m_idx]
                     numPatAbove, numPatBelow = PathInfo[m_idx]
                     j1 = linear_index_hcb(LC1, LinConfigs)
-                    B_op = [a, ni, numPatAbove, numPatBelow, nf]
-                    bAmp = computing_braid_amplitude_obc(which_anyon, list(C1), B_op, list(C)) if which_anyon != 'HCB' else 1.0
+                    B_op = [anyon_charge, ni, numPatAbove, numPatBelow, nf]
+                    bAmp = computing_braid_amplitude_obc(which_anyon, list(C1), B_op, list(C)) if which_anyon!='HCB' else 1.0
                     i = (j-1)*dimF + k
                     i1 = (j1-1)*dimF + k1
                     if axis == 1:
                         H[i1-1, i-1] = H[i1-1, i-1] - tx * bAmp
                     elif axis == 2:
                         H[i1-1, i-1] = H[i1-1, i-1] - ty * bAmp
-    H = H.tocsr()
-    # compute eigenvalues
+    return H.tocsr()
+
+
+def run_hc_anyons_ed_2d_obc(which_anyon='HCB', N=2, Lx=2, Ly=2, tx=1.0, ty=1.0):
+    """Sorted eigenvalues of the OBC Hamiltonian (MATLAB: E = eig(full(H)))."""
+    H = build_hamiltonian_2d_obc(which_anyon, N, Lx, Ly, tx, ty)
     E = np.linalg.eigvals(H.toarray())
-    if return_h:
-        return np.sort(E), H
     return np.sort(E)
 
 
@@ -94,8 +87,6 @@ def apply_hopping_operator(LC, Lx, Ly):
             Mi = [row[:] for row in M]
             Mi[yi-1][xi-1] = 0
             Mi[yi1-1][xi1-1] = 1
-            LC1 = tuple([ (x-1)*Ly + y for x in range(1, Lx+1) for y in range(1, Ly+1) if False])
-            # easier: rebuild LC1 from Mi
             # Build LC1 as sorted linear indices (column-major), to match MATLAB find order
             LC1_list = []
             for yy in range(1, Ly+1):
@@ -134,7 +125,6 @@ def apply_hopping_operator(LC, Lx, Ly):
             DirectionMoved.append((1, -1))
             ParticleOldNum.append(i+1)
             ParticleNewNum.append(iNewNum)
-            # For negative x, PA counts particles above in column xi1, PB counts below in column xi (MATLAB ordering)
             PA = sum(M[y][xi1-1] for y in range(yi, Ly)) if yi<Ly else 0
             PB = sum(M[y][xi-1] for y in range(0, yi-1)) if yi>1 else 0
             PathInfo.append((PA, PB))

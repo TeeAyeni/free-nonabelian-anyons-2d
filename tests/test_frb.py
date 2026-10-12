@@ -1,6 +1,7 @@
 import cmath
 from math import pi, isclose
 
+from python_anyons.bmatrix import B
 from python_anyons.fmatrix import F
 from python_anyons.rmatrix import R
 
@@ -46,3 +47,11 @@ def test_hc_ising_matches_ising():
     r_hc = R('HCIsing', aa, bb, (0, 0))
     r_plain = R('Ising', 0.5, 0.5, 0)
     assert cmath.isclose(r_hc, r_plain)
+
+
+def test_non_splitting_vertices_zero():
+    assert F('Ising', 0, 0, 0, 0, 1, 1) == 0
+    assert R('Ising', 0.5, 0.5, 0.5) == 0
+    assert B('Ising', 0, 0, 0, 0, 1, 1) == 0
+    # abelian charges must add up as well
+    assert F('HCIsing', (0.5, 0), (0.5, 0), (0.5, 0), (0.5, 0), (0, 5), (0, 0)) == 0

@@ -1,3 +1,6 @@
+from .helpers import HYBRID_BASE
+
+
 def qd(which_anyon, a, level_k=None):
     """Quantum dimension of charge a for given model."""
     if which_anyon == 'Fibonacci':
@@ -12,8 +15,7 @@ def qd(which_anyon, a, level_k=None):
             return 2**0.5
     if which_anyon in ('HCB', 'Fermion'):
         return 1.0
-    if which_anyon.startswith('HC'):
-        # a may be tuple (anyon, abelian)
-        aa = a[0]
-        return qd(which_anyon[2:], aa) if False else ( (1.0 if aa in (0,1) else 2**0.5) if which_anyon=='HCIsing' else 1.0)
+    if which_anyon in HYBRID_BASE:
+        # a is an (anyonic, abelian) tuple; only the anyonic part has a nontrivial dimension
+        return qd(HYBRID_BASE[which_anyon], a[0])
     raise ValueError(f'qd not implemented for {which_anyon}')

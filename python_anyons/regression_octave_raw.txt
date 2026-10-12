@@ -1,3 +1,0 @@
-
-error: 'HCAnyonsED2DLatticeOBC' undefined near line 1, column 15
-
