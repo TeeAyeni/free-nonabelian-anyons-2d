@@ -29,7 +29,7 @@ switch WhichAnyon
         a = 1; c0 = 0; c = sum(ones(1, N));
         
     case 'Fermion'
-        a = 1; c0 = 0; c = sum(ones(1, N));
+        a = 1; c0 = 0; c = mod(N, 2);   % fermion parity is conserved, not the particle number
         
     otherwise
         disp('Sorry, model not yet supported')

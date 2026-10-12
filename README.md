@@ -51,7 +51,7 @@ All four take `which_anyon`, `N` (number of anyons), `Lx`, `Ly` (lattice size) a
 
 ## MATLAB code (archived)
 
-`matlab/` holds the original MATLAB implementation, kept unchanged for provenance and used as the reference in the tests. To run it, go to `matlab/` in MATLAB (or GNU Octave), set `WhichAnyon`, `N`, `Lx`, `Ly`, `tx` and `ty` at the top of a driver, and run it:
+`matlab/` holds the original MATLAB implementation, kept for provenance and used as the reference in the tests. Its only change is the `'Fermion'` total charge, now `mod(N, 2)` instead of `N`. To run it, go to `matlab/` in MATLAB (or GNU Octave), set `WhichAnyon`, `N`, `Lx`, `Ly`, `tx` and `ty` at the top of a driver, and run it:
 
 ```matlab
 HCAnyonsED2DLatticeOBC   % open boundaries
@@ -86,7 +86,7 @@ python tests/matlab_reference.py torus Fibonacci 2 3 3 0 1
 - Only hopping is implemented; there are no interactions.
 - Sites are numbered column by column, `(x - 1)*Ly + y`, and anyons are ordered along this path. The basis state with position configuration `j` and fusion tree `k` has index `(j - 1)*dimF + k`, where `dimF` is the number of fusion trees.
 - The torus uses the X-cycle loop basis.
-- As in the MATLAB code, `'Fermion'` and `'HCB'` use total charge `N`. For `'Fermion'` the fusion space is therefore empty when `N ≥ 2`.
+- `'HCB'` conserves the particle number (total charge `N`); `'Fermion'` conserves the fermion parity (total charge `N mod 2`) and gives free spinless fermions.
 
 ## Citation
 

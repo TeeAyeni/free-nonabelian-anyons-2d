@@ -49,6 +49,8 @@ DRIVER_CASES = [
     ('obc', 'HCB', 2, 1, 4, 0.7, 1.3),
     ('obc', 'HCB', 2, 4, 1, 0.7, 1.3),
     ('obc', 'Fermion', 1, 2, 3, 0.7, 1.3),
+    ('obc', 'Fermion', 2, 3, 3, 0.7, 1.3),
+    ('obc', 'Fermion', 3, 3, 3, 0.7, 1.3),
     ('torus', 'Fibonacci', 2, 3, 3, 0.0, 1.0),  # defaults of HCAnyonsEDonTorus.m
     ('torus', 'Fibonacci', 1, 3, 3, 0.7, 1.3),
     ('torus', 'Fibonacci', 2, 3, 2, 0.7, 1.3),

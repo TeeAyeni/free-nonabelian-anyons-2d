@@ -1,4 +1,6 @@
 """Physics checks of the Python drivers that do not need MATLAB/Octave."""
+import itertools
+
 import numpy as np
 import pytest
 
@@ -10,13 +12,26 @@ from python_anyons import (
 )
 
 
+def tight_binding_obc(Lx, Ly, tx, ty):
+    kx = np.pi * np.arange(1, Lx + 1) / (Lx + 1)
+    ky = np.pi * np.arange(1, Ly + 1) / (Ly + 1)
+    return np.sort((-2 * tx * np.cos(kx)[:, None] - 2 * ty * np.cos(ky)[None, :]).ravel())
+
+
 def test_single_particle_obc_spectrum():
     # one hard-core boson on an open Lx x Ly lattice: separable tight-binding spectrum
     Lx, Ly, tx, ty = 3, 4, 0.7, 1.3
     E = run_hc_anyons_ed_2d_obc('HCB', N=1, Lx=Lx, Ly=Ly, tx=tx, ty=ty)
-    kx = np.pi * np.arange(1, Lx + 1) / (Lx + 1)
-    ky = np.pi * np.arange(1, Ly + 1) / (Ly + 1)
-    exact = np.sort((-2 * tx * np.cos(kx)[:, None] - 2 * ty * np.cos(ky)[None, :]).ravel())
+    np.testing.assert_allclose(E.real, tight_binding_obc(Lx, Ly, tx, ty), atol=1e-12)
+
+
+@pytest.mark.parametrize('N', [2, 3, 4])
+def test_free_fermion_obc_spectrum(N):
+    # N free fermions: every sum of N distinct single-particle energies (Slater determinants)
+    Lx, Ly, tx, ty = 3, 3, 0.7, 1.3
+    E = run_hc_anyons_ed_2d_obc('Fermion', N=N, Lx=Lx, Ly=Ly, tx=tx, ty=ty)
+    eps = tight_binding_obc(Lx, Ly, tx, ty)
+    exact = np.sort([sum(occupied) for occupied in itertools.combinations(eps, N)])
     np.testing.assert_allclose(E.real, exact, atol=1e-12)
 
 

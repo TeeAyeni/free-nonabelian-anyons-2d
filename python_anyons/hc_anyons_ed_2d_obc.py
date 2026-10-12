@@ -17,10 +17,14 @@ def build_hamiltonian_2d_obc(which_anyon='HCB', N=2, Lx=2, Ly=2, tx=1.0, ty=1.0)
         anyon_charge = 1
         c0 = 0
         c = 0
-    elif which_anyon in ('HCB', 'Fermion'):
+    elif which_anyon == 'HCB':
         anyon_charge = 1
         c0 = 0
         c = N
+    elif which_anyon == 'Fermion':
+        anyon_charge = 1
+        c0 = 0
+        c = N % 2  # fermion parity is conserved, not the particle number
     else:
         raise ValueError(f'Unsupported model: {which_anyon}')
 
